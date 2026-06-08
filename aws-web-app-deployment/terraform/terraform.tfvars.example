@@ -1,0 +1,24 @@
+# Example Terraform Variables
+# Copy this file to terraform.tfvars and customize for your deployment
+
+# AWS Configuration
+aws_region  = "us-east-1"
+project_name = "web-app"
+environment  = "production"
+
+# Network Configuration
+vpc_cidr              = "10.0.0.0/16"
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+
+# Compute Configuration
+instance_type = "t3.medium"
+instance_count = 2
+
+# Storage Configuration
+# Leave empty to auto-generate unique name
+s3_bucket_name = ""
+
+# Features
+enable_enhanced_monitoring = true
+enable_ssl                 = false

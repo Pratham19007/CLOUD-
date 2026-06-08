@@ -1,0 +1,114 @@
+{
+  "cloudWatchDashboard": {
+    "name": "AWS-WebApp-Dashboard",
+    "periodOverride": "inherit",
+    "widgets": [
+      {
+        "type": "metric",
+        "properties": {
+          "metrics": [
+            ["AWS/ApplicationELB", "TargetResponseTime", {"stat": "Average"}],
+            [".", "RequestCount", {"stat": "Sum"}],
+            [".", "HealthyHostCount"],
+            [".", "UnHealthyHostCount"],
+            [".", "HTTPCode_Target_5XX_Count"]
+          ],
+          "period": 300,
+          "stat": "Average",
+          "region": "us-east-1",
+          "title": "Load Balancer Metrics",
+          "yAxis": {
+            "left": {
+              "min": 0
+            }
+          }
+        }
+      },
+      {
+        "type": "metric",
+        "properties": {
+          "metrics": [
+            ["AWS/EC2", "CPUUtilization", {"stat": "Average"}],
+            [".", "NetworkIn", {"stat": "Sum"}],
+            [".", "NetworkOut", {"stat": "Sum"}],
+            [".", "DiskReadBytes", {"stat": "Average"}],
+            [".", "DiskWriteBytes", {"stat": "Average"}]
+          ],
+          "period": 300,
+          "stat": "Average",
+          "region": "us-east-1",
+          "title": "EC2 Instance Metrics"
+        }
+      },
+      {
+        "type": "log",
+        "properties": {
+          "query": "fields @timestamp, @message, @duration | stats count() by @message",
+          "region": "us-east-1",
+          "title": "Application Logs Summary",
+          "queryString": "fields @timestamp, @message | filter @message like /error/"
+        }
+      }
+    ]
+  },
+  "alarms": [
+    {
+      "alarmName": "ALB-UnhealthyHosts",
+      "metricName": "UnHealthyHostCount",
+      "namespace": "AWS/ApplicationELB",
+      "statistic": "Average",
+      "period": 300,
+      "evaluationPeriods": 2,
+      "threshold": 1,
+      "comparisonOperator": "GreaterThanOrEqualToThreshold",
+      "treatMissingData": "breaching"
+    },
+    {
+      "alarmName": "EC2-HighCPU",
+      "metricName": "CPUUtilization",
+      "namespace": "AWS/EC2",
+      "statistic": "Average",
+      "period": 300,
+      "evaluationPeriods": 2,
+      "threshold": 80,
+      "comparisonOperator": "GreaterThanThreshold",
+      "treatMissingData": "notBreaching"
+    },
+    {
+      "alarmName": "ALB-HighResponseTime",
+      "metricName": "TargetResponseTime",
+      "namespace": "AWS/ApplicationELB",
+      "statistic": "Average",
+      "period": 300,
+      "evaluationPeriods": 2,
+      "threshold": 1,
+      "comparisonOperator": "GreaterThanThreshold",
+      "treatMissingData": "notBreaching"
+    },
+    {
+      "alarmName": "S3-HighRequestRate",
+      "metricName": "AllRequests",
+      "namespace": "AWS/S3",
+      "statistic": "Sum",
+      "period": 300,
+      "evaluationPeriods": 1,
+      "threshold": 10000,
+      "comparisonOperator": "GreaterThanThreshold"
+    }
+  ],
+  "logGroups": [
+    {
+      "name": "/aws/ec2/web-app/app",
+      "retentionInDays": 30,
+      "kmsKeyId": "arn:aws:kms:us-east-1:ACCOUNT_ID:key/KEY_ID"
+    },
+    {
+      "name": "/aws/ec2/web-app/system",
+      "retentionInDays": 7
+    },
+    {
+      "name": "/aws/alb/web-app",
+      "retentionInDays": 30
+    }
+  ]
+}
